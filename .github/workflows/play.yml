@@ -1,0 +1,30 @@
+name: Publish game
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Assemble verified game files
+        run: |
+          mkdir public
+          cp index.html public/
+          cat prologue-{0..12}.bin > public/intro.mp4
+          echo 'c0c179ac603f9f74a2b034ac799baa132361d0f5d7051482d412c0f9ae05f351  public/intro.mp4' | sha256sum -c -
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4
